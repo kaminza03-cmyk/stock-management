@@ -1,1 +1,1 @@
-# stock-management
+# Inventory-Stock-Count

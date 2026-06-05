@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ระบบจัดการสต็อก - CP Axtra</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ================== CSS Theme Variables ================== */
+        :root {
+            --accent: #db2c2c;
+            --accent-hover: #bd1f1f;
+            --accent-glow: rgba(219, 44, 44, 0.25);
+            --accent-border: rgba(219, 44, 44, 0.6);
+        }
+        :root[data-theme="blue"] {
+            --accent: #2196F3;
+            --accent-hover: #1565C0;
+            --accent-glow: rgba(33, 150, 243, 0.25);
+            --accent-border: rgba(33, 150, 243, 0.6);
+        }
+        :root[data-theme="green"] {
+            --accent: #22c55e;
+            --accent-hover: #16a34a;
+            --accent-glow: rgba(34, 197, 94, 0.25);
+            --accent-border: rgba(34, 197, 94, 0.6);
+        }
+        :root[data-theme="navy"] {
+            --accent: #6366f1;
+            --accent-hover: #4338ca;
+            --accent-glow: rgba(99, 102, 241, 0.25);
+            --accent-border: rgba(99, 102, 241, 0.6);
+        }
+
+        /* ================== สไตล์พื้นฐาน ================== */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Open Sans', 'Kanit', sans-serif; -webkit-font-smoothing: antialiased; }
+        body { background-color: #141414; color: #e0e0e0; }
+
+        /* ================== Theme Switcher ================== */
+        .theme-switcher {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        .theme-switcher-label {
+            font-size: 12px;
+            color: #888;
+            font-weight: 500;
+            margin-right: 4px;
+        }
+        .theme-dot {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+        .theme-dot:hover { transform: scale(1.15); }
+        .theme-dot.active { border-color: #ffffff; box-shadow: 0 0 0 2px rgba(255,255,255,0.3); }
+        .theme-dot[data-color="red"]   { background-color: #db2c2c; }
+        .theme-dot[data-color="blue"]  { background-color: #2196F3; }
+        .theme-dot[data-color="green"] { background-color: #22c55e; }
+        .theme-dot[data-color="navy"]  { background-color: #6366f1; }
+
+        /* Theme switcher in topbar */
+        .topbar-theme-switcher {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .topbar-theme-switcher .theme-dot {
+            width: 22px;
+            height: 22px;
+        }
+        .topbar-theme-label {
+            font-size: 12px;
+            color: #aaa;
+            white-space: nowrap;
+        }
+
+        /* ================== หน้าล็อคอิน ================== */
+        #login-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #141414;
+            background-image: radial-gradient(ellipse at 20% 50%, rgba(var(--accent-rgb, 219,44,44), 0.06) 0%, transparent 60%),
+                              radial-gradient(ellipse at 80% 20%, rgba(255,255,255,0.02) 0%, transparent 50%);
+        }
+        .login-card {
+            background-color: #1e1e1e;
+            border: 1px solid #2a2a2a;
+            padding: 50px 40px 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+            margin: 20px;
+        }
+        .logo-box {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 70px;
+            height: 70px;
+            background-color: var(--accent);
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 20px var(--accent-glow);
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+        .logo-text { color: #ffffff; font-size: 28px; font-weight: 700; font-family: 'Open Sans', sans-serif; }
+        .app-title { color: #f0f0f0; font-size: 26px; font-weight: 600; margin-bottom: 8px; }
+        .card-subtitles { color: #888888; margin-bottom: 30px; }
+        .subtitle-en { font-size: 16px; margin-bottom: 2px; color: #aaa; }
+        .subtitle-th { font-size: 16px; font-weight: 500; color: #aaa; }
+        .login-form { text-align: left; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label {
+            display: block;
+            color: #cccccc;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background-color: #2a2a2a;
+            color: #f0f0f0;
+            transition: all 0.2s;
+        }
+        .input-group input::placeholder { color: #666; }
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            background-color: #2e2e2e;
+        }
+        .username-input { border: 2px solid var(--accent) !important; transition: border-color 0.3s !important; }
+        .password-input { background-color: #262626 !important; }
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 17px;
+            font-weight: 600;
+            border-radius: 10px;
+            color: #ffffff;
+            background-color: var(--accent);
+            border: none;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background-color 0.2s, box-shadow 0.2s, transform 0.1s;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .submit-btn:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px var(--accent-glow);
+        }
+        .submit-btn:active { transform: translateY(0); }
+        .card-footer { margin-top: 25px; color: #666666; font-size: 13px; font-weight: 500; text-align: center; }
+
+        /* ================== หน้า Dashboard ================== */
+        #dashboard-section { display: none; padding-bottom: 50px; min-height: 100vh; background-color: #141414; }
+        .topbar {
+            background-color: #1a1a1a;
+            border-bottom: 1px solid #2a2a2a;
+            padding: 13px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.4);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .page-title { font-size: 18px; font-weight: 600; color: #e8e8e8; }
+        .header-actions { display: flex; gap: 10px; align-items: center; }
+        .btn-export, .btn-upload {
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .btn-export { background-color: #217346; }
+        .btn-export:hover { background-color: #1a5c38; }
+        .btn-upload { background-color: #0052cc; }
+        .btn-upload:hover { background-color: #0043a6; }
+
+        .topbar-divider { width: 1px; height: 28px; background: #333; margin: 0 4px; }
+
+        .container { max-width: 900px; margin: 28px auto; padding: 0 20px; }
+        .form-card, .table-card {
+            background: #1e1e1e;
+            border: 1px solid #2a2a2a;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+        }
+        .form-header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 1px solid #2a2a2a;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+        }
+        .section-header {
+            color: var(--accent);
+            font-size: 17px;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+        .info-badge { font-size: 14px; font-weight: 500; color: #666; }
+
+        .input-group input[readonly] { color: #888; cursor: not-allowed; opacity: 0.8; }
+        .action-buttons { display: flex; gap: 15px; margin-top: 25px; }
+        .btn { flex: 1; padding: 15px; font-size: 15px; font-weight: 600; border-radius: 10px; cursor: pointer; border: none; transition: 0.2s; }
+        .btn-cancel { background-color: #2a2a2a; color: #ccc; border: 1px solid #383838; }
+        .btn-cancel:hover { background-color: #333; color: #fff; }
+        .btn-confirm {
+            background-color: var(--accent);
+            color: white;
+            box-shadow: 0 4px 12px var(--accent-glow);
+            transition: background-color 0.2s, box-shadow 0.2s, transform 0.1s;
+        }
+        .btn-confirm:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px var(--accent-glow);
+        }
+
+        /* ================== ตาราง ================== */
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 700px; }
+        th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid #262626; font-size: 14px; }
+        th {
+            background-color: #252525;
+            font-weight: 600;
+            color: #bbb;
+            white-space: nowrap;
+            border-bottom: 1px solid #333;
+        }
+        td { color: #d0d0d0; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: #232323; }
+        .empty-state { text-align: center; padding: 30px; color: #555; font-style: italic; }
+        .btn-delete {
+            background-color: #3a1a1a;
+            color: #ff6b6b;
+            border: 1px solid #5a2a2a;
+            padding: 5px 11px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-delete:hover { background-color: #c0392b; color: #fff; border-color: #c0392b; }
+
+        /* ================== Responsive ================== */
+        @media (max-width: 480px) {
+            .topbar { padding: 12px 15px; flex-direction: column; gap: 10px; align-items: flex-start; }
+            .header-actions { width: 100%; flex-wrap: wrap; justify-content: space-between; }
+            .btn-export, .btn-upload { padding: 8px 10px; font-size: 12px; flex: 1; justify-content: center; }
+            .form-card, .table-card { padding: 18px 14px; }
+            .login-card { padding: 35px 20px 30px; }
+            .topbar-divider { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================== หน้าล็อคอิน ================== -->
+    <div id="login-section">
+        <div class="login-card">
+            <div class="card-header">
+                <div class="logo-box"><span class="logo-text">CP</span></div>
+                <h1 class="app-title">CP Axtra</h1>
+            </div>
+            <div class="card-subtitles">
+                <p class="subtitle-en">📋 Inventory Stock Count</p>
+                <p class="subtitle-th">กรอกข้อมูลนับสต็อก</p>
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="input-group">
+                    <label for="username">รหัสผู้ใช้ (USERNAME)</label>
+                    <input type="text" id="username" class="username-input" placeholder="User" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">รหัสผ่าน (PASSWORD)</label>
+                    <input type="password" id="password" class="password-input" placeholder="Password" required>
+                </div>
+                <button type="submit" class="submit-btn">เข้าสู่ระบบ</button>
+            </form>
+            <div class="card-footer"><p>รูปแบบ: audit / 1234</p></div>
+
+            <!-- Theme Switcher บนหน้า Login -->
+            <div class="theme-switcher">
+                <span class="theme-switcher-label">ธีม:</span>
+                <div class="theme-dot active" data-color="red"   data-theme=""      title="แดง"   onclick="setTheme('', this)"></div>
+                <div class="theme-dot"        data-color="blue"  data-theme="blue"  title="ฟ้า"   onclick="setTheme('blue', this)"></div>
+                <div class="theme-dot"        data-color="green" data-theme="green" title="เขียว" onclick="setTheme('green', this)"></div>
+                <div class="theme-dot"        data-color="navy"  data-theme="navy"  title="น้ำเงิน" onclick="setTheme('navy', this)"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================== หน้า Dashboard ================== -->
+    <div id="dashboard-section">
+        <header class="topbar">
+            <div class="page-title">📦 Inventory Stock Count</div>
+            <div class="header-actions">
+                <!-- Theme Switcher บน Topbar -->
+                <div class="topbar-theme-switcher">
+                    <span class="topbar-theme-label">ธีม:</span>
+                    <div class="theme-dot active" data-color="red"   data-theme=""      title="แดง"   onclick="setTheme('', this)"></div>
+                    <div class="theme-dot"        data-color="blue"  data-theme="blue"  title="ฟ้า"   onclick="setTheme('blue', this)"></div>
+                    <div class="theme-dot"        data-color="green" data-theme="green" title="เขียว" onclick="setTheme('green', this)"></div>
+                    <div class="theme-dot"        data-color="navy"  data-theme="navy"  title="น้ำเงิน" onclick="setTheme('navy', this)"></div>
+                </div>
+                <div class="topbar-divider"></div>
+                <input type="file" id="masterFile" accept=".csv" style="display: none;">
+                <button class="btn-upload" type="button" onclick="document.getElementById('masterFile').click()">
+                    📁 อัพโหลด Data_Master
+                </button>
+                <button class="btn-export" type="button" onclick="exportExcel()">
+                    📊 Export Excel
+                </button>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="form-card">
+                <div class="form-header-container">
+                    <h2 class="section-header">📦 บันทึกข้อมูลการนับสต็อก</h2>
+                    <div id="product-info-badge" class="info-badge">- / - / -</div>
+                </div>
+
+                <form id="inventoryForm">
+                    <div class="input-group">
+                        <label for="counter_name">ชื่อผู้นับสต็อก</label>
+                        <input type="text" id="counter_name" value="audit" readonly>
+                    </div>
+                    <div class="input-group">
+                        <label for="barcode">รหัสสินค้า</label>
+                        <input type="text" id="barcode" placeholder="กรอกรหัสสินค้า" required autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label for="product_name">ชื่อสินค้า</label>
+                        <input type="text" id="product_name" placeholder="ระบุชื่อสินค้า (หรือโหลดอัตโนมัติจากรหัส)" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="quantity">จำนวน (ชิ้น/แพ็ค)</label>
+                        <input type="number" id="quantity" min="1" placeholder="0" required>
+                    </div>
+                    <div class="action-buttons">
+                        <button type="reset" class="btn btn-cancel">ยกเลิก</button>
+                        <button type="submit" class="btn btn-confirm">ยืนยันบันทึก</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-card">
+                <div class="form-header-container">
+                    <h2 class="section-header">📋 รายการที่นับแล้ว</h2>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ลำดับ</th>
+                                <th>Division</th>
+                                <th>Dept</th>
+                                <th>Class no.</th>
+                                <th>รหัสสินค้า</th>
+                                <th>ชื่อสินค้า</th>
+                                <th>จำนวน</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr>
+                                <td colspan="8" class="empty-state">ยังไม่มีรายการสินค้า</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================== Theme Switcher ==================
+        function setTheme(theme, clickedDot) {
+            // Set CSS variable theme
+            document.documentElement.setAttribute('data-theme', theme);
+
+            // Update active dot on ALL theme switchers
+            document.querySelectorAll('.theme-dot').forEach(dot => {
+                dot.classList.toggle('active', dot.dataset.theme === theme);
+            });
+
+            // Save preference
+            localStorage.setItem('cpAxtraTheme', theme);
+        }
+
+        // Load saved theme on start
+        (function() {
+            const saved = localStorage.getItem('cpAxtraTheme') || '';
+            document.documentElement.setAttribute('data-theme', saved);
+            document.querySelectorAll('.theme-dot').forEach(dot => {
+                dot.classList.toggle('active', dot.dataset.theme === saved);
+            });
+        })();
+
+        // ================== ล็อคอิน ==================
+        document.getElementById('loginForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            if (user === 'audit' && pass === '1234') {
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('dashboard-section').style.display = 'block';
+            } else {
+                alert('รหัสผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+            }
+        });
+
+        // ================== อัปโหลด Data Master ==================
+        let productMaster = {};
+
+        document.getElementById('masterFile').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                const lines = text.split(/\r?\n/);
+                let count = 0;
+
+                for (let i = 1; i < lines.length; i++) {
+                    if (lines[i].trim() === '') continue;
+                    const cols = lines[i].split(',');
+                    if (cols.length >= 5) {
+                        let div  = cols[0].trim().replace(/^"|"$/g, '');
+                        let dept = cols[1].trim().replace(/^"|"$/g, '');
+                        let cls  = cols[2].trim().replace(/^"|"$/g, '');
+                        let code = cols[3].trim().replace(/^"|"$/g, '');
+                        let name = cols.slice(4).join(',').trim().replace(/^"|"$/g, '');
+                        if (code && name) {
+                            productMaster[code] = { name, division: div, dept, classNo: cls };
+                            count++;
+                        }
+                    }
+                }
+                alert(`โหลดข้อมูล Data Master สำเร็จ!\nพบสินค้าทั้งหมด: ${count} รายการ`);
+                document.getElementById('barcode').focus();
+            };
+            reader.readAsText(file);
+        });
+
+        // ================== Auto-fill ==================
+        document.getElementById('barcode').addEventListener('input', function(event) {
+            const code = event.target.value.trim();
+            const nameInput = document.getElementById('product_name');
+            const infoBadge = document.getElementById('product-info-badge');
+
+            if (productMaster[code]) {
+                nameInput.value = productMaster[code].name;
+                infoBadge.textContent = `${productMaster[code].division} / ${productMaster[code].dept} / ${productMaster[code].classNo}`;
+                infoBadge.style.color = '#d0d0d0';
+            } else {
+                nameInput.value = '';
+                infoBadge.textContent = '- / - / -';
+                infoBadge.style.color = '#666666';
+            }
+        });
+
+        document.getElementById('inventoryForm').addEventListener('reset', function() {
+            document.getElementById('product-info-badge').textContent = '- / - / -';
+            document.getElementById('product-info-badge').style.color = '#666666';
+        });
+
+        // ================== จัดการข้อมูลสต็อก ==================
+        let stockData = [];
+        let recordId = 0;
+
+        document.getElementById('inventoryForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const counter     = document.getElementById('counter_name').value;
+            const barcode     = document.getElementById('barcode').value;
+            const productName = document.getElementById('product_name').value;
+            const quantity    = document.getElementById('quantity').value;
+
+            let div = '-', dept = '-', cls = '-';
+            if (productMaster[barcode]) {
+                div  = productMaster[barcode].division;
+                dept = productMaster[barcode].dept;
+                cls  = productMaster[barcode].classNo;
+            }
+
+            recordId++;
+            stockData.push({ id: recordId, counter, division: div, dept, classNo: cls, barcode, productName, quantity });
+            renderTable();
+            this.reset();
+            document.getElementById('counter_name').value = counter;
+            document.getElementById('barcode').focus();
+        });
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            if (stockData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty-state">ยังไม่มีรายการสินค้า</td></tr>';
+                return;
+            }
+            stockData.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${item.division}</td>
+                    <td>${item.dept}</td>
+                    <td>${item.classNo}</td>
+                    <td>${item.barcode}</td>
+                    <td>${item.productName}</td>
+                    <td>${item.quantity}</td>
+                    <td><button type="button" class="btn-delete" onclick="deleteRecord(${item.id})">ลบ</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deleteRecord(id) {
+            if (confirm('ต้องการลบรายการนี้ใช่หรือไม่?')) {
+                stockData = stockData.filter(item => item.id !== id);
+                renderTable();
+            }
+        }
+
+        // ================== Export Excel (CSV) ==================
+        function exportExcel() {
+            if (stockData.length === 0) {
+                alert('ยังไม่มีข้อมูลสำหรับ Export ครับ');
+                return;
+            }
+            let csvContent = '\uFEFF';
+            csvContent += 'ลำดับ,ชื่อผู้นับ,Division,Dept,Class no.,รหัสสินค้า,ชื่อสินค้า,จำนวน\n';
+            stockData.forEach((item, index) => {
+                csvContent += `${index + 1},"${item.counter}","${item.division}","${item.dept}","${item.classNo}","${item.barcode}","${item.productName}",${item.quantity}\n`;
+            });
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url  = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href  = url;
+            link.setAttribute('download', 'รายงานนับสต็อก.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+
+</body>
+</html>
